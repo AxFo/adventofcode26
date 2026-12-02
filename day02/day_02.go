@@ -14,7 +14,17 @@ var runeMap = map[rune]int{
 	'v': 5,
 }
 
-func move(commands []rune) int {
+type robot interface {
+	move(commands []rune) int
+}
+
+type simpleRobot struct {
+}
+
+type optimizedRobot struct {
+}
+
+func (r simpleRobot) move(commands []rune) int {
 	numRunes := len(runeMap)
 
 	group := 0
@@ -30,6 +40,46 @@ func move(commands []rune) int {
 	return group*numRunes + position
 }
 
+func (r optimizedRobot) move(commands []rune) int {
+	numRunes := len(runeMap)
+
+	group := 0
+	position := 0
+	for len(commands) > 0 {
+		bestIndex := -1
+		bestStep := 0
+		for i, c := range commands {
+			value := runeMap[c]
+			step := value - position
+			if value <= position {
+				step += numRunes
+			}
+			if step > bestStep {
+				bestStep = step
+				bestIndex = i
+			}
+			if step == numRunes {
+				break
+			}
+		}
+		if bestIndex == -1 {
+			panic("how does this happen?")
+		}
+
+		value := runeMap[commands[bestIndex]]
+		if value <= position {
+			group++
+		}
+		position = value
+
+		last := len(commands) - 1
+		commands[bestIndex] = commands[last]
+		commands = commands[:last]
+	}
+
+	return group*numRunes + position
+}
+
 func main() {
 	file := os.Args[1]
 	input, err := os.ReadFile(file)
@@ -39,7 +89,12 @@ func main() {
 
 	commands := []rune(string(input))
 
-	part1 := move(commands)
-
+	r1 := simpleRobot{}
+	part1 := r1.move(commands)
 	fmt.Println("Part 1:", part1)
+
+	r2 := optimizedRobot{}
+	part2 := r2.move(commands)
+	fmt.Println("Part 2:", part2)
+
 }

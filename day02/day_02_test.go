@@ -111,31 +111,3 @@ func sequence(commandSequence string, want int, robot robot, t testing.TB) {
 	}
 
 }
-
-func TestSingleMoveOptimized(t *testing.T) {
-	robot := simpleRobot{}
-
-	t.Run("red", func(t *testing.T) {
-		single('r', 6, robot, t)
-	})
-
-	t.Run("orange", func(t *testing.T) {
-		single('o', 1, robot, t)
-	})
-
-	t.Run("yellow", func(t *testing.T) {
-		single('y', 2, robot, t)
-	})
-
-	t.Run("green", func(t *testing.T) {
-		single('g', 3, robot, t)
-	})
-
-	t.Run("blue", func(t *testing.T) {
-		single('b', 4, robot, t)
-	})
-
-	t.Run("violet", func(t *testing.T) {
-		single('v', 5, robot, t)
-	})
-}

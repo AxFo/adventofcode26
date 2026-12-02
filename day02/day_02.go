@@ -5,6 +5,36 @@ import (
 	"os"
 )
 
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	if len(os.Args) < 2 {
+		return fmt.Errorf("usage: %s <input-file>\n", os.Args[0])
+	}
+	inputFile := os.Args[1]
+
+	input, err := os.ReadFile(inputFile)
+	if err != nil {
+		return fmt.Errorf("unable to load input file: %w\n", err)
+	}
+
+	commands := []rune(string(input))
+
+	r1 := simpleRobot{}
+	part1 := r1.move(commands)
+	fmt.Println("Part 1:", part1)
+
+	r2 := optimizedRobot{}
+	part2 := r2.move(commands)
+	fmt.Println("Part 2:", part2)
+	return nil
+}
+
 // maps the runes to an index
 var runeMap = map[rune]int{
 	'r': 0,
@@ -28,15 +58,19 @@ type simpleRobot struct {
 type optimizedRobot struct {
 }
 
-// nextPosition determines the location of the robot after getting the given command at its current location
-func nextPosition(currentGroup, currentPosition int, command rune) (nextGroup int, nextPosition int) {
-	value := runeMap[command]
-	nextGroup = currentGroup
-	if value <= currentPosition {
-		nextGroup++
+// advance determines the location of the robot after getting the given command at its current location
+func advance(group, position int, command rune) (int, int) {
+	value, ok := runeMap[command]
+	if !ok {
+		fmt.Println("Unknown command", command, "skipping")
+		return group, position
 	}
-	nextPosition = value
-	return nextGroup, nextPosition
+
+	if value <= position {
+		group++
+	}
+	position = value
+	return group, position
 }
 
 // move computes the robot position after processing the given commands in sequence (part 1)
@@ -46,7 +80,7 @@ func (r simpleRobot) move(commands []rune) int {
 	group := 0
 	position := 0
 	for _, c := range commands {
-		group, position = nextPosition(group, position, c)
+		group, position = advance(group, position, c)
 	}
 
 	return group*numRunes + position
@@ -79,11 +113,7 @@ func (r optimizedRobot) move(commands []rune) int {
 			}
 		}
 
-		if bestIndex == -1 {
-			panic("how does this happen?")
-		}
-
-		group, position = nextPosition(group, position, commands[bestIndex])
+		group, position = advance(group, position, commands[bestIndex])
 
 		commands = removeCommand(bestIndex, commands)
 	}
@@ -99,23 +129,4 @@ func removeCommand(index int, commands []rune) []rune {
 	last := len(commands) - 1
 	commands[index] = commands[last]
 	return commands[:last]
-}
-
-func main() {
-	file := os.Args[1]
-	input, err := os.ReadFile(file)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Unable to open %v: %v", file, err)
-	}
-
-	commands := []rune(string(input))
-
-	r1 := simpleRobot{}
-	part1 := r1.move(commands)
-	fmt.Println("Part 1:", part1)
-
-	r2 := optimizedRobot{}
-	part2 := r2.move(commands)
-	fmt.Println("Part 2:", part2)
-
 }

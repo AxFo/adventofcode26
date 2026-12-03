@@ -20,34 +20,45 @@ func run() error {
 	}
 	inputFile := os.Args[1]
 
-	f, err := os.Open(inputFile)
+	lines, err := readLines(inputFile)
 	if err != nil {
-		return fmt.Errorf("Error while opening the input file: %w", err)
-	}
-
-	defer f.Close()
-
-	scanner := bufio.NewScanner(f)
-	var lines [][]rune
-	for scanner.Scan() {
-		line := strings.TrimSpace(scanner.Text())
-		if line == "" {
-			continue
-		}
-		lines = append(lines, []rune(line))
+		return err
 	}
 
 	solution1 := part1(lines)
 	fmt.Println("Part 1:", solution1)
 
-	if err := scanner.Err(); err != nil {
-		return fmt.Errorf("Error while scanning the input file: %w", err)
-	}
-
 	return nil
 }
 
-func parse(line []rune) []int {
+// readLines loads all lines in the inputFile and returns them as a slice
+func readLines(inputFile string) ([]string, error) {
+	f, err := os.Open(inputFile)
+	if err != nil {
+		return nil, fmt.Errorf("Error while opening the input file: %w", err)
+	}
+
+	defer f.Close()
+
+	scanner := bufio.NewScanner(f)
+	var lines []string
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" {
+			continue
+		}
+		lines = append(lines, line)
+	}
+
+	if err := scanner.Err(); err != nil {
+		return nil, fmt.Errorf("Error while scanning the input file: %w", err)
+	}
+
+	return lines, nil
+}
+
+// parse returns the indices of all '#' runes in the given line
+func parse(line string) []int {
 	var indices []int
 	index := 0
 	for _, r := range line {
@@ -56,11 +67,10 @@ func parse(line []rune) []int {
 		}
 		index++
 	}
-
 	return indices
 }
 
-func part1(lines [][]rune) int {
+func part1(lines []string) int {
 	numSquares := 0
 	for r, line := range lines {
 		indices := parse(line)

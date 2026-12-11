@@ -15,22 +15,22 @@ func TestOperations(t *testing.T) {
 func TestExample(t *testing.T) {
 
 	got := center{
-		a: terminal{"F", 9960, 13817},
-		b: offset{
+		a: &reference{"F", terminal{"F", 9960, 13817}},
+		b: &reference{"C", offset{
 			name: "C",
-			from: center{
+			from: &reference{"D", center{
 				name: "D",
-				a:    terminal{"E", 10379, 13888},
-				b: offset{
+				a:    &reference{"E", terminal{"E", 10379, 13888}},
+				b: &reference{"B", offset{
 					name: "B",
-					from: terminal{"A", 10606, 13707},
+					from: &reference{"A", terminal{"A", 10606, 13707}},
 					dx:   17,
 					dy:   -161,
-				},
-			},
+				}},
+			}},
 			dx: -91,
 			dy: 60,
-		}}.evaluate()
+		}}}.evaluate()
 	want := location{10185, 13797}
 
 	if got != want {
